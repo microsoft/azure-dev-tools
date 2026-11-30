@@ -33,7 +33,7 @@ def _optional_port(name: str) -> int | None:
 
 
 def agent_port_override() -> int | None:
-    """Return the Unity-specific override, preserving host-runtime defaults."""
+    """Return the workspace port override, preserving host-runtime defaults."""
 
     return _optional_port("AGENT_PORT")
 

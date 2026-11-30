@@ -8,9 +8,8 @@
     Each Hosted Skill is a normal uv project with its own pyproject.toml.
     Startup follows the README pattern exactly: run `uv run func start` from
     inside each skill folder and let uv create/sync `.venv` automatically.
-    On Microsoft corp networks, the script defaults uv to the documented
-    internal package mirror unless UV_DEFAULT_INDEX or UV_INDEX_URL is already
-    set. It also creates each missing local.settings.json from its example,
+    The script respects the configured Python package index. It also creates
+    each missing local.settings.json from its example,
     filling in the AI Gateway endpoint/key from src/agent/.env.
 
     Start order matters: skills first (so the agent's own startup diagnostics
@@ -44,10 +43,12 @@ param(
     [switch]$SkipSkills,
     [switch]$SkipAgent,
     [switch]$SkipWeb,
-    [switch]$KeepExisting
+    [switch]$KeepExisting,
+    [switch]$Clean
 )
 
 $ErrorActionPreference = 'Stop'
+$ForceClean = $Clean.IsPresent -or ($env:FORCE_CLEAN -eq '1')
 
 $DealerScriptRoot = if ($env:DEALER_SCRIPT_DIR) { $env:DEALER_SCRIPT_DIR } else { $PSScriptRoot }
 $RepoRoot = if ($env:DEALER_REPO_ROOT) { $env:DEALER_REPO_ROOT } else { Split-Path -Parent $DealerScriptRoot }
@@ -57,7 +58,7 @@ $StateFile = Join-Path $RunDir 'processes.json'
 
 $portLoader = Join-Path $DealerScriptRoot 'load-ports.ps1'
 if (-not (Test-Path $portLoader)) {
-    $portLoader = Join-Path $RepoRoot 'canvases\azure-app-platform\templates\shared\load-ports.ps1'
+    $portLoader = Join-Path $RepoRoot '..\shared\load-ports.ps1'
 }
 if (-not (Test-Path $portLoader)) {
     throw 'Port loader not found. Expected scripts\load-ports.ps1 or the Azure App Platform shared loader.'
@@ -119,10 +120,11 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 if (-not $KeepExisting) {
     Write-Host "[setup] stopping this workspace's tracked processes so startup order is deterministic..." -ForegroundColor DarkCyan
     & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
+    if ($LASTEXITCODE -ne 0) { throw 'The previous app processes could not be stopped safely.' }
     # taskkill is asynchronous with respect to child handle cleanup. Give
     # Node/Functions workers a moment to release ports and log handles before
     # recreating the stack.
-    Start-Sleep -Seconds 2
+    Start-Sleep -Milliseconds 300
 }
 
 # Skills to start, in the order they're listed.
@@ -133,27 +135,18 @@ $Skills = [ordered]@{
     'deal-doc'         = $DealDocPort
 }
 
-# Automate src/README.md "Corporate network / proxy note" exactly:
-# 1. respect an explicit uv index;
-# 2. otherwise inherit pip's configured index, if it has one;
-# 3. otherwise use Microsoft's package feed proxy.
-# Public files.pythonhosted.org is blocked by the Microsoft corporate proxy.
-if (-not $env:UV_DEFAULT_INDEX -and -not $env:UV_INDEX_URL) {
-    $indexUrl = $env:PIP_INDEX_URL
-    if (-not $indexUrl) {
-        $indexUrl = (& python -m pip config get global.index-url 2>$null)
-        if ($LASTEXITCODE -ne 0) {
-            $indexUrl = $null
-        }
-    }
-    if (-not $indexUrl) {
-        $indexUrl = 'https://packagefeedproxy.microsoft.io/pypi/simple/'
-    }
-    $env:UV_INDEX_URL = $indexUrl
-    $env:UV_DEFAULT_INDEX = $indexUrl
-    Write-Host "[setup] uv index not set; using the README-resolved package index." -ForegroundColor DarkCyan
-} else {
-    Write-Host "[setup] using the caller-configured uv package index." -ForegroundColor DarkCyan
+foreach ($key in @("UV_FROZEN", "UV_LOCKED", "UV_NO_SYNC", "UV_OFFLINE")) {
+    [Environment]::SetEnvironmentVariable($key, $null, "Process")
+}
+$indexUrl = if ($env:PIP_INDEX_URL) { $env:PIP_INDEX_URL } elseif ($env:UV_INDEX_URL) { $env:UV_INDEX_URL } else { $env:UV_DEFAULT_INDEX }
+if (-not $indexUrl -and (Get-Command python -ErrorAction SilentlyContinue)) {
+    $configuredIndex = & python -m pip config get global.index-url 2>$null
+    if ($LASTEXITCODE -eq 0) { $indexUrl = $configuredIndex }
+}
+if ($indexUrl) {
+    [Environment]::SetEnvironmentVariable("UV_EXTRA_INDEX_URL", $null, "Process")
+    [Environment]::SetEnvironmentVariable("PIP_EXTRA_INDEX_URL", $null, "Process")
+    $env:PIP_INDEX_URL = $env:UV_INDEX_URL = $env:UV_DEFAULT_INDEX = $indexUrl
 }
 
 # Existing state (if any) from a prior run this script didn't clean up.
@@ -161,9 +154,7 @@ $existing = @()
 if (Test-Path $StateFile) {
     try {
         $existing = @(Get-Content $StateFile -Raw | ConvertFrom-Json)
-    } catch {
-        $existing = @()
-    }
+    } catch { throw "Could not read the process registry. No process was signaled; repair or remove $StateFile manually." }
 }
 
 $processes = New-Object System.Collections.Generic.List[object]
@@ -183,12 +174,9 @@ function Test-TrackedProcess {
     if (-not $process) {
         return $false
     }
-    if ($Entry.startedAt) {
-        $actual = $process.StartTime.ToUniversalTime().ToString('O')
-        if ($actual -ne $Entry.startedAt) {
-            return $false
-        }
-    }
+    if (-not $Entry.startedAt) { throw "PID $($Entry.pid) has no recorded start identity. Verify it manually before continuing." }
+    $actual = $process.StartTime.ToUniversalTime()
+    if ($actual -ne ([datetime]$Entry.startedAt).ToUniversalTime()) { return $false }
     return $true
 }
 
@@ -233,7 +221,7 @@ function Wait-PortListening {
             }
             return $false
         }
-        Start-Sleep -Milliseconds 500
+        Start-Sleep -Milliseconds 150
     }
 
     Write-Host ("[{0}] FAILED to listen on port {1} within {2}s" -f $Name, $Port, $TimeoutSeconds) -ForegroundColor Red
@@ -360,9 +348,9 @@ if (-not $SkipSkills) {
     Add-TrackedAlias -Name 'azurite-queue' -Port $AzuriteQueuePort -Source $azuriteProcess
     Add-TrackedAlias -Name 'azurite-table' -Port $AzuriteTablePort -Source $azuriteProcess
     if (
-        -not (Wait-PortListening -Name 'azurite' -Port $AzuriteBlobPort -TimeoutSeconds 30) -or
-        -not (Wait-PortListening -Name 'azurite-queue' -Port $AzuriteQueuePort -TimeoutSeconds 30) -or
-        -not (Wait-PortListening -Name 'azurite-table' -Port $AzuriteTablePort -TimeoutSeconds 30)
+        -not (Wait-PortListening -Name 'azurite' -Port $AzuriteBlobPort -TimeoutSeconds 120) -or
+        -not (Wait-PortListening -Name 'azurite-queue' -Port $AzuriteQueuePort -TimeoutSeconds 120) -or
+        -not (Wait-PortListening -Name 'azurite-table' -Port $AzuriteTablePort -TimeoutSeconds 120)
     ) {
         & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
         throw "Azurite failed to start. The Hosted Skills, agent, and web app were not started."
@@ -438,49 +426,105 @@ if (-not $SkipSkills) {
             throw "[$name] could not update local.settings.json for the selected Azurite ports: $($_.Exception.Message)"
         }
 
-        # Run from the skill directory and let its pyproject.toml drive venv
-        # creation and dependency sync. `func` is resolved from the inherited
-        # PATH while uv exposes the skill's environment to the Functions host.
-        $null = Start-Tracked -Name $name -WorkingDirectory $skillDir -FilePath 'uv' `
-            -ArgumentList @('run', 'func', 'start', '--port', "$port") -Port $port
-    }
-
-    $skillsReady = $true
-    foreach ($name in $Skills.Keys) {
-        if (-not (Wait-PortListening -Name $name -Port $Skills[$name])) {
-            $skillsReady = $false
+        function Resolve-DealerFuncCommand {
+            $userFunc = Join-Path $HOME '.azure-functions\func.exe'
+            if (Test-Path -LiteralPath $userFunc) { return $userFunc }
+            foreach ($candidateName in @('func.cmd', 'func.exe', 'func')) {
+                $cmd = Get-Command $candidateName -All -ErrorAction SilentlyContinue
+                foreach ($entry in @($cmd)) {
+                    if (-not $entry -or -not $entry.Source) { continue }
+                    $src = [string]$entry.Source
+                    if ($src -like '*\Azure Functions Core Tools\func.exe') {
+                        $kvDll = Join-Path (Split-Path -Parent $src) 'Azure.Security.KeyVault.Secrets.dll'
+                        if (-not (Test-Path -LiteralPath $kvDll)) { continue }
+                    }
+                    return $src
+                }
+            }
+            return $null
         }
-    }
-    if (-not $skillsReady) {
-        Save-ProcessState
-        & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
-        throw "One or more Hosted Skills failed to start. The agent and web app were not started; see the log tails above."
+        $funcCommand = if ($env:OS -eq 'Windows_NT') { Resolve-DealerFuncCommand } else { 'func' }
+        if (-not $funcCommand) {
+            & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
+            throw "[$name] Azure Functions Core Tools ('func') is required to start Dealership Hosted Skills. Install Azure Functions Core Tools v4 and retry."
+        }
+        $funcVer = (& $funcCommand --version 2>$null | Out-String).Trim()
+        $extraFuncFlags = if ($funcVer.StartsWith('5.')) { @('--no-tui', '--no-azurite', '--offline') } else { @() }
+        $reqPath = Join-Path $skillDir 'requirements.txt'
+        $reqStashPath = Join-Path $skillDir '.requirements.azd.bak'
+        $originalTemp = $env:TEMP
+        $originalTmp = $env:TMP
+        for ($attempt = 1; $attempt -le 2; $attempt++) {
+            try {
+                if ($env:OS -eq 'Windows_NT') {
+                    # Core Tools stores local host secrets under the temp directory.
+                    $skillTemp = Join-Path $RepoRoot ".dev-temp\$name"
+                    New-Item -ItemType Directory -Force -Path $skillTemp | Out-Null
+                    $env:TEMP = $skillTemp
+                    $env:TMP = $skillTemp
+                }
+                if ($funcVer.StartsWith('5.') -and (Test-Path -LiteralPath (Join-Path $skillDir 'pyproject.toml')) -and (Test-Path -LiteralPath $reqPath)) {
+                    Move-Item -Force -LiteralPath $reqPath -Destination $reqStashPath
+                }
+                $skillProcess = Start-Tracked -Name $name -WorkingDirectory $skillDir -FilePath 'uv' `
+                    -ArgumentList (@('run', $funcCommand, 'start', '--port', "$port") + $extraFuncFlags) -Port $port
+            } finally {
+                $env:TEMP = $originalTemp
+                $env:TMP = $originalTmp
+            }
+            if (Wait-PortListening -Name $name -Port $port) {
+                if ((Test-Path -LiteralPath $reqStashPath) -and -not (Test-Path -LiteralPath $reqPath)) {
+                    Move-Item -Force -LiteralPath $reqStashPath -Destination $reqPath
+                }
+                break
+            }
+            if ((Test-Path -LiteralPath $reqStashPath) -and -not (Test-Path -LiteralPath $reqPath)) {
+                Move-Item -Force -LiteralPath $reqStashPath -Destination $reqPath
+            }
+            if (
+                $attempt -eq 1 -and -not (Test-TrackedProcess -Entry $skillProcess) -and
+                (Select-String -LiteralPath $skillProcess.errlog -SimpleMatch "Value cannot be null. (Parameter 'provider')" -Quiet)
+            ) {
+                $null = $processes.Remove($skillProcess)
+                Save-ProcessState
+                Write-Warning "[$name] Azure Functions Core Tools reported a startup provider error. Retrying once."
+                continue
+            }
+            Save-ProcessState
+            & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
+            throw "[$name] failed to start. The agent and web app were not started; see the log tails above."
+        }
     }
 }
 
 if (-not $SkipAgent) {
     $agentDir = Join-Path $RepoRoot 'src\agent'
+    if ($ForceClean -and (Test-Path (Join-Path $agentDir '.venv'))) {
+        Remove-Item -Recurse -Force (Join-Path $agentDir '.venv')
+    }
     if (-not (Test-Path (Join-Path $agentDir '.env'))) {
         & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
         throw "src/agent/.env is missing. New git worktrees do not inherit gitignored Azure state or environment files. Copy .azure and the .env/local.settings.json files from an already-provisioned sibling worktree, or run 'azd provision' in infra-ai-gateway for this worktree."
     } else {
-        $otelVariables = @(
+        $agentEnvironmentVariables = @(
             'OTEL_EXPORTER_OTLP_ENDPOINT',
             'OTEL_EXPORTER_OTLP_PROTOCOL',
             'OTEL_EXPORTER_OTLP_TRACES_PROTOCOL',
-            'OTEL_EXPORTER_OTLP_METRICS_PROTOCOL'
+            'OTEL_EXPORTER_OTLP_METRICS_PROTOCOL',
+            'PYTHONIOENCODING'
         )
-        $otelValues = @{}
-        foreach ($variable in $otelVariables) {
-            $otelValues[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
+        $agentEnvironmentValues = @{}
+        foreach ($variable in $agentEnvironmentVariables) {
+            $agentEnvironmentValues[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
             [Environment]::SetEnvironmentVariable($variable, $null, 'Process')
         }
+        [Environment]::SetEnvironmentVariable('PYTHONIOENCODING', 'utf-8:backslashreplace', 'Process')
         try {
             $null = Start-Tracked -Name 'agent' -WorkingDirectory $agentDir -FilePath 'uv' `
                 -ArgumentList @('run', 'main.py') -Port $AgentPort
         } finally {
-            foreach ($variable in $otelVariables) {
-                [Environment]::SetEnvironmentVariable($variable, $otelValues[$variable], 'Process')
+            foreach ($variable in $agentEnvironmentVariables) {
+                [Environment]::SetEnvironmentVariable($variable, $agentEnvironmentValues[$variable], 'Process')
             }
         }
         if (-not (Wait-PortListening -Name 'agent' -Port $AgentPort)) {
@@ -498,18 +542,32 @@ if (-not $SkipWeb) {
         & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
         throw "npm.cmd was not found on PATH. Install Node.js/npm, then rerun this script."
     }
-    Write-Host "[web] installing/syncing npm dependencies..." -ForegroundColor DarkCyan
-    Push-Location $webDir
-    try {
-        & $npmCommand.Source install --no-audit --no-fund
-        $npmExitCode = $LASTEXITCODE
-    } finally {
-        Pop-Location
+    if ($ForceClean) {
+        Write-Host "[web] -Clean requested; removing node_modules and .next..." -ForegroundColor DarkCyan
+        foreach ($cleanDir in @((Join-Path $webDir 'node_modules'), (Join-Path $webDir '.next'))) {
+            if (Test-Path $cleanDir) {
+                Remove-Item -Recurse -Force $cleanDir
+            }
+        }
     }
-    if ($npmExitCode -ne 0) {
-        Save-ProcessState
-        & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
-        throw "The web app's npm dependencies failed to install. The local stack was stopped."
+    if (
+        -not (Test-Path (Join-Path $webDir 'node_modules\.bin\next.cmd')) -or
+        -not (Test-Path (Join-Path $webDir 'node_modules\next\dist\bin\next')) -or
+        $ForceClean
+    ) {
+        Write-Host "[web] installing/syncing npm dependencies..." -ForegroundColor DarkCyan
+        Push-Location $webDir
+        try {
+            & $npmCommand.Source install --prefer-offline --no-audit --no-fund
+            $npmExitCode = $LASTEXITCODE
+        } finally {
+            Pop-Location
+        }
+        if ($npmExitCode -ne 0) {
+            Save-ProcessState
+            & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
+            throw "The web app's npm dependencies failed to install. The local stack was stopped."
+        }
     }
     $previousAgentUrl = [Environment]::GetEnvironmentVariable('AGENT_URL', 'Process')
     [Environment]::SetEnvironmentVariable('AGENT_URL', "http://127.0.0.1:$AgentPort", 'Process')

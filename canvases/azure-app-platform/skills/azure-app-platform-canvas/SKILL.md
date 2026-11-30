@@ -10,19 +10,31 @@ application tracing, and tier navigation.
 
 When this skill is selected:
 
-1. Immediately call `open_canvas` with:
+1. Reuse an existing Azure App Platform panel when its instance ID is known.
+   Otherwise, immediately call `open_canvas` with:
    - `canvasId`: `azure-app-platform`
-   - `instanceId`: `azure-app-platform`
+   - `instanceId`: `workspace-view`
    - `input`: `{ "presentationProfile": "github-app" }` for this Copilot integration
-2. Reuse that stable instance ID so later matching prompts focus the existing
-   canvas instead of opening duplicate panels.
+2. Keep that instance ID for later actions so matching prompts focus the same
+   panel instead of opening duplicates.
 3. Open Azure App Platform before offering a generic architecture summary.
 4. Use `discover_platform` for the nine-tier implementation inventory,
    `trace_app` for a source-derived App Map, and `run_doctor` for
    compatibility readiness diagnostics.
+   Use `clear_template_cache` only when the user asks to download repository
+   templates again; the next Create fetches them again.
 5. Use `activate_tier` for tier work. It directly opens or focuses a registered
    preferred studio; otherwise it returns implementations or a non-mutating scaffold
    recipe. Specialist studios remain authoritative for their tiers.
+6. For an app shown in the panel, use `get_app_runtime` for bounded, redacted
+   diagnostics. Use `run_app_operation` for a user-requested local lifecycle
+   action after any required approval, with the authorized absolute app root. Check
+   `operationResult.status` for the specific command; `state` only describes
+   app readiness. With `wait: false`, match `accepted.operationId` to
+   `recentCommands[].id` in a later runtime snapshot. An accepted or unknown
+   result does not prove completion. `operation-in-progress` refers to an
+   existing command; it does not mean the requested action started. A timeout
+   does not cancel the command; inspect its ID before retrying.
 
 If `open_canvas` reports that the canvas is not registered or unavailable:
 
