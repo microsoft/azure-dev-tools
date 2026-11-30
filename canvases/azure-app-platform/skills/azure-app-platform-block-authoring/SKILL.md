@@ -10,6 +10,15 @@ app's instructions. Start with the saved template; preserve unrelated work and
 existing connections. Use GPT-5.6 Sol or a stronger approved GPT model, never
 Claude. Keep changes inside the authorized app root.
 
+Keep runtime execution fast and deterministic: expose explicit tool calls, HTTP
+routes, and typed actions with zero inner LLM loops inside building blocks,
+reuse persistent MCP client sessions (`initialize` + `tools/list` cached across
+turns) when calling `/runtime/webhooks/mcp`, and use skill/agent instructions to
+color tool selection and output framing rather than replacing deterministic code.
+Never introduce simulated runtimes or mock fallbacks in application code; fail
+explicitly (`503` / unavailable) when required cloud endpoints or credentials
+are unconfigured.
+
 ## Match the implementation
 
 - **User Experience:** Preserve App Service Builder's static output contract.

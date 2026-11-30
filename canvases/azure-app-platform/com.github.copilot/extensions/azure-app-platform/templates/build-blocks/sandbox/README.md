@@ -21,8 +21,10 @@ uv run --offline main.py
 Paste `{"text":"Synthetic sample"}` into stdin, then end input with Ctrl+D on
 macOS/Linux or Ctrl+Z followed by Enter on Windows.
 
-The Dockerfile restores the dependency-free environment offline and runs as a
-non-root user. Building requires Docker and access to the uv Python base image:
+The Dockerfile uses the Microsoft Azure Linux Python 3.12 base image, installs uv,
+restores the dependency-free environment offline, and runs as a non-root user.
+Building requires Docker and access to Microsoft Container Registry and your
+approved Python package index:
 
 ```shell
 docker build -t sandbox-tool .
