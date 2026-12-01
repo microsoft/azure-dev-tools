@@ -2,11 +2,11 @@
   "schemaVersion": 2,
   "format": "plugin",
   "name": "azure-storage",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "mutableDocumentation": true,
   "publicationRepository": "microsoft/azure-dev-tools",
   "plugin": {
-    "manifest": ".github/plugin/plugin.json",
+    "manifest": "plugin.json",
     "extension": {
       "name": "azure-storage",
       "canvasId": "azure-storage",
@@ -28,7 +28,6 @@
   },
   "runtimeIdentity": "com.github.copilot/extensions/azure-storage/studio-package.json",
   "files": [
-    ".github/plugin/plugin.json",
     "THIRD_PARTY_NOTICES.txt",
     "assets/preview.png",
     "com.github.copilot/extensions/azure-storage/extension.mjs",
@@ -39,6 +38,7 @@
     "com.github.copilot/extensions/azure-storage/sdk/tables.mjs",
     "com.github.copilot/extensions/azure-storage/studio-package.json",
     "package.json",
+    "plugin.json",
     "skills/azure-storage/SKILL.md"
   ],
   "status": "publication-controlled-by-external-approval",
@@ -49,8 +49,8 @@
   },
   "build": {
     "esbuild": "0.25.12",
-    "lockSha256": "40a20d759b2d0b2d582c61b31983df855ebfde026da1c1baaaedbbb24fca246c",
-    "inputSha256": "a5478c37fd6ac4b33329e380d7cb59809ee4427686a203eb4b69013c7365599e"
+    "lockSha256": "8763d75fdbdc43c5128fd7d2af3e080367caad7aeaf48365659e3b22cbd41da0",
+    "inputSha256": "749547bb40b8c2bad4222379476f5cafc350a4f9e8396c9c3f5bcc8441f724fa"
   },
   "dependencies": [
     {
@@ -115,7 +115,7 @@
     },
     {
       "name": "@azure/identity",
-      "version": "4.13.3",
+      "version": "4.14.1",
       "license": "MIT"
     },
     {
@@ -125,12 +125,12 @@
     },
     {
       "name": "@azure/msal-common",
-      "version": "16.14.1",
+      "version": "16.16.1",
       "license": "MIT"
     },
     {
       "name": "@azure/msal-node",
-      "version": "6.0.1",
+      "version": "7.2.1",
       "license": "MIT"
     },
     {
@@ -195,7 +195,7 @@
     },
     {
       "name": "bundle-name",
-      "version": "4.1.0",
+      "version": "4.1.1",
       "license": "MIT"
     },
     {
@@ -251,6 +251,11 @@
     {
       "name": "is-docker",
       "version": "3.0.0",
+      "license": "MIT"
+    },
+    {
+      "name": "is-in-ssh",
+      "version": "1.0.0",
       "license": "MIT"
     },
     {
@@ -325,12 +330,17 @@
     },
     {
       "name": "open",
-      "version": "10.2.0",
+      "version": "11.0.4",
       "license": "MIT"
     },
     {
       "name": "path-expression-matcher",
       "version": "1.6.2",
+      "license": "MIT"
+    },
+    {
+      "name": "powershell-utils",
+      "version": "0.2.1",
       "license": "MIT"
     },
     {
@@ -360,7 +370,7 @@
     },
     {
       "name": "wsl-utils",
-      "version": "0.1.0",
+      "version": "1.0.1",
       "license": "MIT"
     },
     {
