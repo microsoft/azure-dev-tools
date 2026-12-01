@@ -56,3 +56,15 @@ Choose **Delete app** from an app's actions or from **App settings**. Stop the
 app first. Deletion removes the local worktree and its canvas-created branch,
 including uncommitted changes and untracked files. It does not remove Azure
 resources, source repositories, or cloud deployments.
+
+## Usage data
+
+Usage telemetry is enabled by default to help improve this plugin. It sends
+basic canvas and skill usage data, allowlisted model categories and, when
+available, your numeric GitHub user ID to the
+[usage metrics service](https://canvas-metrics-pilot-0b8944-add3hsghhddcbxe9.b01.azurefd.net/api/events).
+The service stores an HMAC user key, not the numeric ID. Prompts, tool
+inputs/outputs, credentials, customer names, paths and resource URLs are excluded.
+
+You can [disable usage telemetry](https://github.com/microsoft/azure-dev-tools#disable-usage-telemetry).
+Copilot's own telemetry is separate.

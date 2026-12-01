@@ -73,7 +73,7 @@ if [ -z "$gateway_model" ] || [ -z "$gateway_mini_model" ]; then
       }
   fi
   if [ -z "$model_names" ]; then
-    echo "No models are configured on ${gateway_name}. Add a model in AI Gateway Studio or select another gateway." >&2
+    echo "No models are configured on ${gateway_name}. Add a model to this gateway or select another gateway." >&2
     exit 1
   fi
   first_model="$(printf '%s\n' "$model_names" | sed -n '1p')"
