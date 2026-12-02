@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/Azure-Samples/azure-app-platform-templates",
-  "commit": "b35996acbb7e7267216530f3ab9a8892b8ad1e28",
+  "commit": "753c2cac360f3edec5c6f30e1c505f2b4b05e77d",
   "templates": [
     {
       "id": "builtin-dealership-e2e-v1",

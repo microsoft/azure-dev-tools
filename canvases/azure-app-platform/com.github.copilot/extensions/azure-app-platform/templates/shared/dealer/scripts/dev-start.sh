@@ -418,6 +418,24 @@ if ((SKIP_WEB == 0)); then
     AGENT_URL="http://127.0.0.1:$AGENT_PORT" npm run dev -- --port "$WEB_PORT" ||
     fail_and_stop "The web app could not start on port $WEB_PORT."
   wait_port web "$WEB_PORT" || fail_and_stop "The web app failed to start."
+  node -e '
+    const { setTimeout: delay } = require("node:timers/promises");
+    (async () => {
+      const deadline = Date.now() + 20000;
+      while (Date.now() < deadline) {
+        try {
+          const response = await fetch("http://127.0.0.1:" + process.env.WEB_PORT + "/", {
+            signal: AbortSignal.timeout(Math.max(1, Math.min(3000, deadline - Date.now()))),
+          });
+          if (response.ok) return;
+        } catch (error) {
+          if (!["AbortError", "TimeoutError", "TypeError"].includes(error.name)) throw error;
+        }
+        await delay(Math.min(1500, Math.max(0, deadline - Date.now())));
+      }
+      throw new Error("The web app did not become HTTP ready within 20 seconds.");
+    })().catch(error => { console.error(error.message); process.exitCode = 1; });
+  ' || fail_and_stop "The web app failed its HTTP readiness check."
 fi
 
 echo

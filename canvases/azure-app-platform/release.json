@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "format": "plugin",
   "name": "azure-app-platform",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "mutableDocumentation": true,
   "legalNotices": [
     "notices/primer-octicons-LICENSE.txt",
@@ -64,6 +64,7 @@
       }
     ]
   },
+  "runtimeIdentity": "com.github.copilot/extensions/azure-app-platform/studio-package.json",
   "files": [
     "THIRD_PARTY_NOTICES.txt",
     "assets/preview.png",
@@ -116,6 +117,7 @@
     "com.github.copilot/extensions/azure-app-platform/interactive-app-map.mjs",
     "com.github.copilot/extensions/azure-app-platform/local-ports.mjs",
     "com.github.copilot/extensions/azure-app-platform/source-catalog.mjs",
+    "com.github.copilot/extensions/azure-app-platform/studio-package.json",
     "com.github.copilot/extensions/azure-app-platform/studio-ui.mjs",
     "com.github.copilot/extensions/azure-app-platform/templates/build-blocks/agent-instructions/agent.yaml.template",
     "com.github.copilot/extensions/azure-app-platform/templates/build-blocks/agent-instructions/prompts/system.md.template",
@@ -223,6 +225,7 @@
     "com.github.copilot/extensions/azure-app-platform/templates/shared/lifecycle/mcp-skills-start.ps1",
     "com.github.copilot/extensions/azure-app-platform/templates/shared/load-ports.ps1",
     "com.github.copilot/extensions/azure-app-platform/templates/shared/load-ports.sh",
+    "com.github.copilot/extensions/azure-app-platform/usage.mjs",
     "notices/primer-octicons-LICENSE.txt",
     "notices/prism-LICENSE.txt",
     "package.json",
@@ -242,8 +245,8 @@
   },
   "build": {
     "esbuild": "0.25.12",
-    "lockSha256": "0bc159fb0c88a4827b5d3c202d1128633bf259c7ffb3741649b2074042a8c318",
-    "inputSha256": "7e4c4f74c27cbd608d76e4512226d7d28bb5e85c27bc679d6ffaa963faf8f3ce"
+    "lockSha256": "045d48f5c337ff7de941cda4af727b8388e6eea4d1068cebbe73deccd0d451fa",
+    "inputSha256": "a2db4da3a1898b2ae5da319b44a5dcaa158a02a169e793583e3d9225524f3514"
   },
   "dependencies": [
     {
@@ -372,6 +375,10 @@
     },
     {
       "file": "com.github.copilot/extensions/azure-app-platform/studio-ui.mjs",
+      "platform": "node"
+    },
+    {
+      "file": "com.github.copilot/extensions/azure-app-platform/usage.mjs",
       "platform": "node"
     }
   ],
