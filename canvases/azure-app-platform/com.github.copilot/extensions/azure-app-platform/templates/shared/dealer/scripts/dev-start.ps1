@@ -582,6 +582,31 @@ if (-not $SkipWeb) {
         & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
         throw "The web app failed to start; see the log tails above."
     }
+    $deadline = (Get-Date).AddSeconds(20)
+    $webReady = $false
+    while ((Get-Date) -lt $deadline) {
+        try {
+            $remaining = [Math]::Max(1, [Math]::Ceiling(($deadline - (Get-Date)).TotalSeconds))
+            $webResponse = Invoke-WebRequest -Uri "http://127.0.0.1:$WebPort/" -UseBasicParsing -TimeoutSec ([Math]::Min(3, $remaining))
+            if ($webResponse.StatusCode -ge 200 -and $webResponse.StatusCode -lt 300) {
+                $webReady = $true
+                break
+            }
+        } catch [System.Net.WebException] {
+            Write-Host "[web] Waiting for HTTP readiness..."
+        } catch [System.Net.Http.HttpRequestException] {
+            Write-Host "[web] Waiting for HTTP readiness..."
+        } catch [System.OperationCanceledException] {
+            Write-Host "[web] Waiting for HTTP readiness..."
+        }
+        $remainingMs = [Math]::Max(0, ($deadline - (Get-Date)).TotalMilliseconds)
+        Start-Sleep -Milliseconds ([Math]::Min(1500, $remainingMs))
+    }
+    if (-not $webReady) {
+        Save-ProcessState
+        & (Join-Path $DealerScriptRoot 'dev-stop.ps1')
+        throw "The web app did not become HTTP ready within 20 seconds."
+    }
 }
 
 Save-ProcessState
