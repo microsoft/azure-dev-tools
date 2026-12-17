@@ -1,15 +1,15 @@
 {
-  ".github/plugin/plugin.json": "9927e0bd5952bbefd08f86205c03ae55d9f897008858a6a8f8c3e2183455c07e",
+  "THIRD_PARTY_NOTICES.txt": "e0f9688ade8631ae24df84b539d897f473c72a76024cef0884e9bd5127df764c",
   "assets/preview.png": "5fb6a9018aecd7aede2a8937f78d81867bf00c5550f30ab071d158b3852ccaca",
-  "com.github.copilot/extensions/azure-storage/extension.mjs": "b87bda91f5a1c94fc2e24f720a08ad658e5c5f99d4a06e18a96d6dff8db25486",
+  "com.github.copilot/extensions/azure-storage/extension.mjs": "624123420fe2224a3392683d016b02220a74afdf8510d5b6a22e6212e81063e7",
   "com.github.copilot/extensions/azure-storage/sdk/blob.mjs": "cff249e28b2ef357d14edc55fdd2114aa779c7495bb96907fb3f313b5daf663b",
   "com.github.copilot/extensions/azure-storage/sdk/file.mjs": "330a7d4b5981befd073d2cec9f585bad5ebb4d2b70481e574638988d9b470205",
-  "com.github.copilot/extensions/azure-storage/sdk/identity.mjs": "fa0526b9488b0e797bfa79044b632edb53483e9e2dc12fe672d093bfb9ace670",
+  "com.github.copilot/extensions/azure-storage/sdk/identity.mjs": "0d9e9762a74edf5bfb39a86d63ee8fb755a011d53d4f5a1d8012633225445449",
   "com.github.copilot/extensions/azure-storage/sdk/queue.mjs": "a91188c1fceff10c99f56c449d8fcf51838c490dde8e5a4428f4615eadc25cb9",
   "com.github.copilot/extensions/azure-storage/sdk/tables.mjs": "f966bf90f48c5b4c18113d0ab9737ac6b1a43f42e4b629ba01ee9b6bf68999ae",
-  "com.github.copilot/extensions/azure-storage/studio-package.json": "0840cdcf2f35276ebc70565f2391a2f2802c5995bf305dee9a045010bd7dc6c1",
-  "package.json": "91cf6351223e40541ebea1c0a93dd3b2a807cd65c7282516449b10a8db3ebf9c",
-  "release.json": "701c323280691759a957147a3068be3c01f396e36189bdae7164489326b10e4a",
-  "skills/azure-storage/SKILL.md": "27a2fce06a96abfd4a76405a78ff80b3be2cacf50f9dd4bde49649cfea84942f",
-  "THIRD_PARTY_NOTICES.txt": "b4fef38ef30992d6f6d712dba946d1b210a5fc49ae336031383b2abd3b767b61"
+  "com.github.copilot/extensions/azure-storage/studio-package.json": "667c4d1ed1f6459f37dd601fcabfa4cd85bab365edbec918f90ab82de28e1fb7",
+  "package.json": "f7ceaa67d1d8d2e0e494a1a8f10d7465700cc93a3911bfd4ab27f9d409dee61e",
+  "plugin.json": "2cdbdf696276ef5098beae4c0e9ef9323a93398003b77cfda3f18200e8c7d3a4",
+  "release.json": "fff031a6d0fdae7ac2a34e3330e6288c32ffc54a8f22ff773dd7f8b994a442da",
+  "skills/azure-storage/SKILL.md": "27a2fce06a96abfd4a76405a78ff80b3be2cacf50f9dd4bde49649cfea84942f"
 }
