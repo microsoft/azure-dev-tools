@@ -24,6 +24,27 @@ Assess these areas:
 4. Hosting plans and SKUs that are retired or scheduled for retirement.
 5. Code and configuration that should change before or during a migration.
 
+### Binding extension projects
+
+Identify each Function App separately. Use its worker setting, function source,
+and project manifests to identify the app language. An `extensions.csproj` at
+the app root can build binding extensions for a non-.NET app or C# script. Its
+target framework and `Microsoft.NET.Sdk.Functions` reference do not identify
+the app runtime or prove that the app uses the .NET in-process model. A real
+.NET Function App can also use that file name, so check the source and worker.
+When another .NET project is present, identify the project that contains the
+functions. Do not assign the extension project's framework to that app.
+If the extension project is outside an app root, do not assume which app uses
+it. Confirm its role first.
+When the evidence conflicts, report the uncertainty.
+
+For an extension project, check whether the app uses it. Prefer an extension
+bundle when compatible. Before a target framework change, verify the Functions
+host and extension compatibility. Do not assign an unconfirmed end-of-support
+date or automatically retarget the project. For C# script, use the script and
+the `dotnet` worker as evidence for an in-process finding; do not use the
+extension project's target framework as the app version.
+
 ## Lifecycle dates
 
 Use the lifecycle data for end-of-life dates. Each entry has an official

@@ -13,6 +13,16 @@ Load only the section for the detected project language.
 | `CS-005` | Worker SDK / extension versions | Minimum required version not met | Old but not blocked |
 | `CS-006` | `ExecutionContext` global alias for an `Azure.Functions.Sdk` isolated worker project on modern .NET | Missing, and the project does not target .NET Framework | - |
 
+For `CS-002`, identify the actual .NET Function App project and worker. An
+`extensions.csproj` and its `Microsoft.NET.Sdk.Functions` reference alone do
+not prove that a non-.NET app uses the in-process model. A real .NET app can
+also have a project with that name; check its function source and worker.
+When another .NET project is present, identify the project that contains the
+functions. Do not assign the extension project's framework to that app.
+For C# script, use the `.csx` source and `FUNCTIONS_WORKER_RUNTIME=dotnet` as
+evidence. Do not use the binding extension project's target framework as the
+script's .NET version.
+
 ### CS-006
 
 Check this for an isolated worker project whose project file has `Project Sdk="Azure.Functions.Sdk/..."` and a `TargetFramework`(s) that is not a .NET Framework moniker (for example `net8.0`, `net9.0`, `net10.0`, not `net48`). Read the effective project: the project file itself, plus any `Directory.Build.props`/`.targets` that it actually imports.

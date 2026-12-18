@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Azure Functions Mission Control</title>
+  <link rel="stylesheet" href="./canvas-ui/styles.css">
+  <link rel="stylesheet" href="./canvas-ui/base.css">
+  <link rel="stylesheet" href="./canvas-ui/profiles/coreai-azure.css">
+  <link rel="stylesheet" href="./canvas-ui/subscription-picker.css">
+  <link rel="stylesheet" href="./canvas-ui/components.css">
+  <link rel="stylesheet" href="./mission-control.css">
+  <script src="./mission-control.js" type="module"></script>
+</head>
+<body class="canvas-ui canvas-profile-coreai-azure">
+  <main>
+    <div id="mission-header"></div>
+    <section class="mission-inventory" aria-labelledby="mission-apps">
+      <h2 id="mission-apps">Function Apps</h2>
+      <p id="mission-status" role="status">Loading Function Apps…</p>
+      <p id="mission-error" role="alert" hidden></p>
+      <div id="mission-search" hidden>
+        <label for="mission-app-query"></label>
+        <input id="mission-app-query" type="search" aria-controls="mission-list">
+        <span id="mission-app-count" role="status"></span>
+      </div>
+      <ul id="mission-list" hidden></ul>
+    </section>
+    <section id="mission-topology" aria-labelledby="mission-group" hidden>
+      <div class="mission-actions mission-group-heading">
+        <h2 id="mission-group"></h2>
+        <a id="mission-group-portal" class="secondary-button mission-portal" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+      <p id="mission-topology-status" role="status" hidden></p>
+      <p id="mission-operation-status" role="status" hidden></p>
+      <div id="mission-graph" hidden>
+        <div class="mission-actions" role="group" aria-labelledby="mission-group">
+          <button id="mission-zoom-in" class="secondary-button" type="button"></button>
+          <button id="mission-zoom-out" class="secondary-button" type="button"></button>
+          <button id="mission-fit" class="secondary-button" type="button"></button>
+        </div>
+        <div class="mission-graph-body">
+          <svg id="mission-map" xmlns="http://www.w3.org/2000/svg" role="group" tabindex="0"></svg>
+          <div id="mission-edge-tooltip" role="tooltip" hidden></div>
+          <div id="mission-detail"></div>
+        </div>
+      </div>
+    </section>
+    <div id="mission-footer"></div>
+  </main>
+  <dialog id="mission-confirm" aria-labelledby="mission-confirm-title" aria-describedby="mission-confirm-app">
+    <h2 id="mission-confirm-title"></h2>
+    <p id="mission-confirm-app"></p>
+    <form method="dialog" class="mission-actions">
+      <button type="submit" value="cancel" class="secondary-button" autofocus></button>
+      <button type="submit" value="confirm" class="secondary-button"></button>
+    </form>
+  </dialog>
+</body>
+</html>

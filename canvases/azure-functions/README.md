@@ -48,6 +48,13 @@ One canvas brings creation, editing, modernization, and monitoring together:
 For a closer look at local code and configuration, open **Deep Review** from
 **Jump to** and confirm that you trust the project.
 
+## Mission Control
+
+Ask **Open Azure Functions Mission Control** to browse deployed Function Apps.
+Mission Control starts with your Azure CLI default subscription. Change the
+subscription to see each app's resource group, runtime, hosting plan, state,
+and location. The canvas does not change Azure resources.
+
 ## What you can do
 
 - **Get started faster.** Create from official Azure Functions templates,

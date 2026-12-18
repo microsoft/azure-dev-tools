@@ -47,12 +47,14 @@ registers orchestrator and Activity functions when an owner enables workflows. `
 not disable workflow tools; use `workflows.exclude` to restrict them.
 Use a published runtime supporting these APIs with Python 3.13+ and the `[monitor]` extra when
 Application Insights is configured. The reviewed baseline is `azurefunctions-agents-runtime`
-`0.1.0b17`; verify the installed package and its transitive Durable SDK rather than copying a
-development checkout's SDK pin or adding an incompatible Durable SDK override.
+`0.1.0b16`; verify the installed package and its transitive Durable SDK rather than copying a
+development checkout's SDK pin or adding an incompatible Durable SDK override. Do not move to
+`0.1.0b17` until the generated client-manager wiring no longer uses `set_client_manager`.
 
-The runtime injects `fhs_start_workflow`, `fhs_get_workflow_status`, `fhs_list_workflows`,
-`fhs_cancel_workflow`, and `fhs_terminate_workflow`, plus its workflow guidance. Do not author tools
-with these reserved names. Its packaged `data-driven-workflows` skill supplies the detailed
+The runtime injects `start_workflow`, `get_workflow_status`, `list_workflows`, `cancel_workflow`,
+and `terminate_workflow`, plus its workflow guidance. Do not author tools with these reserved
+names. Later runtime releases add an `fhs_` prefix to these names; do not use the prefixed names
+with `0.1.0b16`. Its packaged `data-driven-workflows` skill supplies the detailed
 `when`/`for_each` grammar independently of project `skills` filters; do not copy that skill into
 the generated app.
 
@@ -216,7 +218,7 @@ external-event/approval waits, automatic compensation, or automatic large-output
 
 ## Completion, Infrastructure and Operations
 
-`fhs_start_workflow` returns a Workflow ID immediately. The runtime agent ends that turn rather
+`start_workflow` returns a Workflow ID immediately. The runtime agent ends that turn rather
 than polling until completion. Built-in chat UI displays progress and prompts a follow-up on
 terminal status; an external client must implement its own supported result/status handling.
 An HTTP starter returns its initial agent response, not the eventual workflow result.
@@ -235,8 +237,8 @@ Configure approved backend retention/history cleanup so status queries do not gr
 
 ## Authoritative Sources
 
-- [Runtime workflow contract and examples](https://github.com/Azure/azure-functions-agents-runtime/blob/v0.1.0b17/docs/workflows.md)
-- [Incident triage sample](https://github.com/Azure/azure-functions-agents-runtime/tree/v0.1.0b17/samples/workflow-incident-triage)
-- [Parallel specialist report sample](https://github.com/Azure/azure-functions-agents-runtime/tree/v0.1.0b17/samples/workflow-subagents-preview)
+- [Runtime workflow contract and examples](https://github.com/Azure/azure-functions-agents-runtime/blob/v0.1.0b16/docs/workflows.md)
+- [Incident triage sample](https://github.com/Azure/azure-functions-agents-runtime/tree/v0.1.0b16/samples/workflow-incident-triage)
+- [Parallel specialist report sample](https://github.com/Azure/azure-functions-agents-runtime/tree/v0.1.0b16/samples/workflow-subagents-preview)
 - [DTS configuration](https://learn.microsoft.com/azure/durable-task/scheduler/quickstart-durable-task-scheduler)
 - [DTS architecture and latency](https://learn.microsoft.com/azure/durable-task/scheduler/durable-task-scheduler)
