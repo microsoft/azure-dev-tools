@@ -11,7 +11,7 @@ Do these checks first in every analysis. They need only the project files. `RT-0
 | `CF-003` | `host.json.version` | Missing or not `"2.0"` | - |
 | `RT-002` | `FUNCTIONS_EXTENSION_VERSION` | `~2`, `~3`, unsupported | Minor pinning such as `~4.x.y` |
 | `RT-003` | Language runtime version | Unsupported/EOL according to Azure CLI runtime metadata | Nearing EOL or preview. Node.js: no `engines.node` in `package.json`, or a value that you cannot parse |
-| `RT-004` | Extension bundle/extension compatibility | Required extension cannot be resolved | Non-.NET project has no `extensionBundle` in `host.json`, `extensionBundle` has no `version`, or the range starts below major version 4 |
+| `RT-004` | Extension bundle/extension compatibility | Required extension cannot be resolved | Non-.NET project has neither a verified compatible bundle nor verified explicit extensions; `extensionBundle` has no `version`; or the range starts below major version 4 |
 | `AS-001` | `FUNCTIONS_WORKER_RUNTIME` | Missing or invalid | Missing only in local settings when language can be inferred |
 | `AS-002` | Host storage | Missing host storage setting or identity-based equivalent for non-Flex/unknown plan | `UseDevelopmentStorage=true` in production-oriented config |
 | `AS-003` | Deprecated settings | - | A setting from the deprecated settings list below, or another obsolete platform setting |
@@ -46,6 +46,17 @@ Do these checks first in every analysis. They need only the project files. `RT-0
 
 - `host.json.version` is the schema version, not the Functions runtime version.
 - Use Azure CLI runtime metadata for language version checks; do not call internal stack endpoints directly.
+- For `RT-003`, use the app's actual language and runtime. An `extensions.csproj`
+  can build binding extensions for a non-.NET app or C# script; its target
+  framework and `Microsoft.NET.Sdk.Functions` reference do not establish the
+  app runtime or an end-of-support date for the extension project. Check the
+  worker and source before treating a project with that name as the app. If it
+  is outside an app root, confirm which app uses it before drawing a conclusion.
+- For `RT-004`, check whether `host.json` uses a bundle and whether explicit
+  extensions are actually used and compatible. Do not treat the absence of a
+  bundle alone as a failure when compatible extensions are installed explicitly.
+  Prefer a bundle when compatible. Verify host and extension compatibility
+  before suggesting a target framework change; do not automatically retarget.
 - Prefer Fail only for startup blockers, unsupported configurations, parse errors, and confirmed secrets.
 - Treat native Python dependency detection as compatibility information, not
   evidence of a vulnerable or malicious package.

@@ -1,5 +1,17 @@
 # Azure Functions release notes
 
+## 0.1.7 (experimental)
+
+This experimental release collects feedback on Mission Control. It is not
+published to Awesome Copilot.
+
+- **Try Mission Control.** Ask **Open Azure Functions Mission Control** to
+  browse deployed Function Apps by subscription. See each app's resource group,
+  runtime, hosting plan, state, location, and related resources. Mission Control
+  does not change Azure resources.
+- **Report the real canvas version.** Usage and skill telemetry send the
+  installed canvas version instead of `unknown`.
+
 ## 0.1.6
 
 - **Run functions in Azure.** Select a subscription and Function App. Function

@@ -29,6 +29,13 @@ and the [1.x guide](https://learn.microsoft.com/azure/azure-functions/migrate-ve
 Do not silently add host, language, or platform changes to this scenario.
 Record unmet prerequisites and obtain a separate plan decision.
 C# scripts need an explicitly scoped conversion to a project before this scenario.
+Confirm the actual .NET Function App project from its worker and function source
+before selecting it for migration. If another .NET project is present, do not
+assume that `extensions.csproj` is the app project. An `extensions.csproj` can build
+binding extensions for a non-.NET app or C# script. Its target framework and
+`Microsoft.NET.Sdk.Functions` reference alone do not authorize an isolated
+worker migration, package replacement, or worker setting change. If the
+project's role is unclear, stop and resolve it before changing files.
 
 At the research date, in-process host 4.x supports .NET 8 and reaches end of support
 on 2026-11-10. Isolated supports .NET 8, 9, 10 and a .NET Framework path.

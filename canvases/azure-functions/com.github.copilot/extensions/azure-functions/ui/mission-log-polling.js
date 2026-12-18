@@ -1,0 +1,1 @@
+function startLogPolling({read,render,schedule=setTimeout,cancel=clearTimeout}){let running=!0,timer;async function poll(){let result;try{result=await read()}catch{result={status:"logsAccess"}}running&&(render(result),running&&(timer=schedule(poll,1e4)))}return poll(),()=>{running=!1,cancel(timer)}}export{startLogPolling};
